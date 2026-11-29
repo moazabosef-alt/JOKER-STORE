@@ -18,9 +18,11 @@ alter table public.customer_suggestions enable row level security;
 revoke all on public.store_likes from anon, authenticated;
 revoke all on public.customer_suggestions from anon, authenticated;
 -- الزبائن يمكنهم إرسال الاقتراحات فقط، ولا يمكنهم قراءة اقتراحات الآخرين.
+drop policy if exists "joker_public_submit_suggestion" on public.customer_suggestions;
 create policy "joker_public_submit_suggestion" on public.customer_suggestions for insert to anon, authenticated with check (true);
 grant insert (customer_name,message) on public.customer_suggestions to anon, authenticated;
 -- المدير المسجل في admin_users وحده يمكنه قراءة الاقتراحات.
+drop policy if exists "joker_admin_read_suggestions" on public.customer_suggestions;
 create policy "joker_admin_read_suggestions" on public.customer_suggestions for select to authenticated using (exists (select 1 from public.admin_users a where a.user_id = (select auth.uid())));
 grant select on public.customer_suggestions to authenticated;
 -- دوال محدودة الصلاحيات لقراءة العدد وتبديل إعجاب هذا المتصفح.
