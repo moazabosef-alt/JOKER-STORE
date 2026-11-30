@@ -96,7 +96,7 @@
     const wrap=document.createElement('div');wrap.className='jh-ticker';wrap.setAttribute('role','region');wrap.setAttribute('aria-label','آخر أخبار المتجر');
     wrap.style.setProperty('--jh-ticker-duration',num(state.settings.ticker_speed_seconds,24,8,90)+'s');
     wrap.innerHTML=`<div class="jh-ticker-pill">✦ جديد الجوكر</div><div class="jh-ticker-window"><div class="jh-ticker-rail"><span>${esc(text)} <b>✦</b> </span><span aria-hidden="true">${esc(text)} <b>✦</b> </span></div></div>`;
-    const anchor=hero();anchor?.insertAdjacentElement('afterend',wrap);
+    const anchor=document.querySelector('.home-intro .hero')||hero();anchor?.insertAdjacentElement('afterend',wrap);
   }
   async function reloadPublic(){if(!state.db)return;
     const [a,slides]=await Promise.all([
@@ -278,9 +278,8 @@
       await reloadPublic();await openManager();
     }catch(e){toast('تعذر تغيير الترتيب: '+e.message);await openManager().catch(()=>{})}finally{state.busy=false}
   }
-  async function init(){const root=hero();if(!root||!cfg.supabaseUrl||!cfg.supabasePublishableKey)return;
-    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.8');
-    state.db=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
+  async function init(){const root=hero();if(!root||!window.jokerDatabase)return;
+    state.db=window.jokerDatabase;
     await reloadPublic();await checkOwner();
     const shade=$('#shade');if(shade){observer=new MutationObserver(()=>ensureAdminTab());observer.observe(shade,{childList:true,subtree:true});}
     state.db.auth.onAuthStateChange(()=>setTimeout(checkOwner,100));

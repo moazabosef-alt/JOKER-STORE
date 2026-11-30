@@ -7,14 +7,10 @@
   const STAFF_DOMAIN = 'staff.joker-store.invalid';
   const USERNAME_PATTERN = /^[\p{L}\p{N}_.-]{2,32}$/u;
   const PIN_PATTERN = /^[0-9]{4,6}$/;
-  const clientPromise = import('https://esm.sh/@supabase/supabase-js@2.49.8')
-    .then(({createClient}) => {
-      const config = window.JOKER_CONFIG;
-      if (!config?.supabaseUrl || !config?.supabasePublishableKey) throw Error('إعدادات Supabase غير متاحة');
-      return createClient(config.supabaseUrl, config.supabasePublishableKey, {
-        auth: {persistSession:true, autoRefreshToken:true}
-      });
-    });
+  function database() {
+    if (!window.jokerDatabase) return Promise.reject(Error('إعدادات Supabase غير متاحة'));
+    return Promise.resolve(window.jokerDatabase);
+  }
   const normalizeName = value => String(value || '').normalize('NFC').trim().toLowerCase();
   const validUser = value => USERNAME_PATTERN.test(value) && !value.includes('@');
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c =>
@@ -26,7 +22,7 @@
   function fetchStaffNames() {
     if (staffNameMap || loadingStaffNames) return;
     loadingStaffNames = true;
-    clientPromise.then(c => c.from('joker_staff').select('user_id,username')).then(({data,error}) => {
+    database().then(c => c.from('joker_staff').select('user_id,username')).then(({data,error}) => {
       if (error) throw error;
       staffNameMap = new Map((data || []).map(x => [String(x.user_id), String(x.username || '')]));
       upgradeStaffCards();
@@ -172,7 +168,7 @@
   }
 
   async function callAdmin(body) {
-    const client = await clientPromise;
+    const client = await database();
     const {data, error} = await client.functions.invoke('joker-staff-admin', {body});
     if (error) throw Error(error.message || 'تعذر الاتصال بخدمة الموظفين');
     if (data?.error) throw Error(data.error);
@@ -205,7 +201,7 @@
     if (button) button.disabled = true;
     busy = true;
     try {
-      const client = await clientPromise;
+      const client = await database();
       const config = window.JOKER_CONFIG;
       const response = await fetch(config.supabaseUrl + '/functions/v1/joker-staff-login', {
         method:'POST',

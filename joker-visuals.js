@@ -39,9 +39,9 @@
       };if(canRotate())tick();}
     return activate;
   }
-  function renderCards(){const shop=$('#shop');if(!shop||!S.categories.length)return;
-    let section=$('#jvCategoryDeck');if(!section){section=document.createElement('section');section.id='jvCategoryDeck';section.className='jv-deck';shop.insertBefore(section,shop.firstChild)}
-    section.innerHTML=`<div class="jv-deck-top"><div><span class="jv-tag">✦ JOKER COLLECTIONS</span><h2>تسوّق حسب <em>القسم</em></h2><p>اكتشف صور الأقسام المتجددة واضغط على أي قسم لتصفّح منتجاته.</p></div><div class="jv-deck-count">${S.categories.length} قسم</div></div><div class="jv-deck-strip" id="jvCards"></div>`;
+  function renderCards(){const categories=$('#categoryQuick');if(!categories||!S.categories.length)return;
+    let section=$('#jvCategoryDeck');if(!section){section=document.createElement('section');section.id='jvCategoryDeck';section.className='jv-deck';categories.append(section)}
+    section.innerHTML=`<div class="jv-deck-top"><div><span class="jv-tag">✦ JOKER COLLECTIONS</span><p>اكتشف صور الأقسام المتجددة واضغط على أي قسم لتصفّح منتجاته.</p></div><div class="jv-deck-count">${S.categories.length} قسم</div></div><div class="jv-deck-strip" id="jvCards"></div>`;
     const cards=$('#jvCards',section);
     S.categories.forEach(c=>{const slides=gallery(c.id);const card=document.createElement('button');card.type='button';card.className='jv-cat-card';card.dataset.category=c.id;
       card.innerHTML=`<span class="jv-cat-photo"></span><span class="jv-cat-name">${esc(c.name)}</span><span class="jv-cat-action">اكتشف المنتجات ←</span>`;
@@ -151,7 +151,7 @@
   async function move(id,direction){if(S.busy)return;const rows=S.adminSlides.filter(scoped);const i=rows.findIndex(x=>x.id===id),j=i+(direction==='up'?-1:1);if(i<0||j<0||j>=rows.length)return;[rows[i],rows[j]]=[rows[j],rows[i]];S.busy=true;
     try{for(let k=0;k<rows.length;k++){const {error}=await S.db.from('joker_visual_slides').update({sort_order:(k+1)*10}).eq('id',rows[k].id);if(error)throw error}await reload();await openManager()}
     catch(e){notify('تعذر تغيير الترتيب: '+e.message)}finally{S.busy=false}}
-  async function init(){if(!cfg.supabaseUrl||!cfg.supabasePublishableKey)return;const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.8');S.db=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
+  async function init(){if(!window.jokerDatabase)return;S.db=window.jokerDatabase;
     await reload();await ownerCheck();const shade=$('#shade');if(shade){S.observer=new MutationObserver(ensureTab);S.observer.observe(shade,{childList:true,subtree:true});}
     // Listen to existing app category selection; it redraws chips whenever a category is changed.
     const chips=$('#categories');if(chips){let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;queueMicrotask(()=>{pending=false;renderSpotlight()})}).observe(chips,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}

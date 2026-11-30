@@ -7,7 +7,7 @@
  */
 (() => {
   'use strict';
-  const cfg = window.JOKER_CONFIG || {};
+
   const q = (selector, root=document) => root.querySelector(selector);
   const qa = (selector, root=document) => [...root.querySelectorAll(selector)];
   const esc = input => String(input ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -508,10 +508,10 @@
       `<div class="jp-tabbar"><button type="button" class="jp-tab ${S.currentAdminTab==='games'?'jp-active':''}" data-jp-tab="games">🎮 إدارة الألعاب</button><button type="button" class="jp-tab ${S.currentAdminTab==='backgrounds'?'jp-active':''}" data-jp-tab="backgrounds">🖼️ خلفيات الأقسام</button></div><div id="jpAdminContent"></div>`);
     qa('[data-jp-tab]').forEach(b=>b.onclick=()=>{S.editId=null;S.cloneImage='';S.editGroupKey=null;S.cloneDraft=null;S.focusVariant=null;openManager(b.dataset.jpTab)});
     if(S.currentAdminTab==='games')gameAdmin();else bgAdmin();}
-  async function init(){if(!cfg.supabaseUrl||!cfg.supabasePublishableKey){console.warn('JOKER PREMIUM: Supabase config missing');return;}
-    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.8');
-    S.db=createClient(cfg.supabaseUrl,cfg.supabasePublishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
-    gameSection();createDialog();
+  async function init(){gameSection();
+    if(!window.jokerDatabase)return;
+    S.db=window.jokerDatabase;
+    createDialog();
     q('#categories')&&new MutationObserver(()=>refreshBackgrounds()).observe(q('#categories'),{childList:true});
     window.addEventListener('scroll',scheduleParallax,{passive:true});window.addEventListener('resize',scheduleParallax,{passive:true});
     try{await reload()}catch(error){console.error('JOKER PREMIUM:',error);const el=q('#jpGamesGrid');if(el)el.innerHTML='<div class="jp-empty">تعذّر تحميل مكتبة الألعاب. تأكد من إعداد قاعدة البيانات PREMIUM V5.</div>';}
